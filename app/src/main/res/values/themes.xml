@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ShigeTIA" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:colorAccent">#39FF76</item>
+        <item name="android:navigationBarColor">#030A07</item>
+        <item name="android:statusBarColor">#030A07</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">#030A07</item>
+    </style>
+</resources>

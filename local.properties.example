@@ -1,0 +1,4 @@
+# Copy this file to local.properties and update both paths for your machine.
+sdk.dir=/path/to/Android/Sdk
+cmake.dir=/path/to/Android/Sdk/cmake/3.31.6
+llama.cpp.source=/path/to/llama.cpp
