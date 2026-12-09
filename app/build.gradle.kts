@@ -9,8 +9,8 @@ android {
 
     defaultConfig {
         applicationId = "com.asielabyte.shigetia"
-        minSdk = 33
-        targetSdk = 34
+        minSdk = 26
+        targetSdk = 36
         versionCode = 5
         versionName = "0.5.0"
         ndk { abiFilters += "arm64-v8a" }

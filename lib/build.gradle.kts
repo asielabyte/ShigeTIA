@@ -5,20 +5,18 @@ plugins {
     alias(libs.plugins.jetbrains.kotlin.android)
 }
 
-val llamaSource = rootProject.file("local.properties").readLines()
-    .firstOrNull { it.startsWith("llama.cpp.source=") }
-    ?.substringAfter("=")
-    ?: error("Set llama.cpp.source in local.properties")
 val localProperties = Properties().apply {
-    rootProject.file("local.properties").inputStream().use { load(it) }
+    rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
 }
+val llamaSource = localProperties.getProperty("llama.cpp.source")
+    ?: rootProject.file("third_party/llama.cpp").absolutePath
 val androidSdkDir = localProperties.getProperty("sdk.dir")
     ?: System.getenv("ANDROID_SDK_ROOT")
     ?: System.getenv("ANDROID_HOME")
     ?: error("Set sdk.dir in local.properties or ANDROID_SDK_ROOT")
 val androidNdkRoot = "$androidSdkDir/ndk/29.0.14206865"
 val androidNdkSysroot = "$androidNdkRoot/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
-val nativeBuild = layout.buildDirectory.dir("native-arm64")
+val nativeBuild = layout.buildDirectory.dir("native-arm64-api26")
 val nativeLibs = layout.buildDirectory.dir("generated/jniLibs")
 
 val configureLlamaAndroid by tasks.registering(Exec::class) {
@@ -90,7 +88,7 @@ android {
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
-        minSdk = 33
+        minSdk = 26
         ndk { abiFilters += "arm64-v8a" }
         consumerProguardFiles("consumer-rules.pro")
     }

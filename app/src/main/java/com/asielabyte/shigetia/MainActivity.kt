@@ -23,6 +23,9 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.arm.aichat.AiChat
 import com.arm.aichat.InferenceEngine
@@ -66,9 +69,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = black
-        window.navigationBarColor = black
-        window.decorView.systemUiVisibility = 0
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         memory = LocalKnowledgeStore(this)
         buildInterface()
         addMessage("SISTEMA", "ShigeTIA lista. Carga un modelo GGUF y enséñame con notas o archivos de texto.", false)
@@ -81,6 +82,11 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), dp(8))
             setBackgroundColor(black)
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(dp(16) + bars.left, dp(12) + bars.top, dp(16) + bars.right, dp(8) + bars.bottom)
+            insets
         }
 
         val title = TextView(this).apply {
@@ -352,7 +358,7 @@ class MainActivity : AppCompatActivity() {
 
             $request
         """.trimIndent()
-        val responseTokenLimit = responseTokenLimit(question)
+        val responseTokenLimit = ResponsePolicy.tokenLimit(question)
         setBusy(true, "IA: generando respuesta local...")
         generationJob = lifecycleScope.launch(Dispatchers.IO) {
             try {
@@ -372,21 +378,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-    }
-
-    private fun responseTokenLimit(question: String): Int {
-        val text = question.lowercase(Locale.ROOT)
-        val asksForCode = listOf(
-            "código completo", "codigo completo", "script", "programa", "genera", "crea", "escribe",
-            "implementa", "corrige", "modifica", "archivo completo", "función", "funcion"
-        ).any(text::contains)
-        if (asksForCode) return CODE_RESPONSE_TOKENS
-
-        val asksForSteps = listOf(
-            "cómo", "como", "pasos", "instala", "instalar", "configura", "configurar",
-            "ejecutar", "comando", "copiar", "soluciona", "diagnostica"
-        ).any(text::contains)
-        return if (asksForSteps) PROCEDURE_RESPONSE_TOKENS else QUICK_RESPONSE_TOKENS
     }
 
     private fun resetConversation() {
@@ -501,9 +492,6 @@ class MainActivity : AppCompatActivity() {
         private const val PREFS = "shigetia_settings"
         private const val KEY_MODEL = "model_path"
         private const val MAX_TEXT_BYTES = 200_000
-        private const val QUICK_RESPONSE_TOKENS = 128
-        private const val PROCEDURE_RESPONSE_TOKENS = 256
-        private const val CODE_RESPONSE_TOKENS = 512
         private val SYSTEM_PROMPT = """
             REGLA PRINCIPAL DE IDIOMA: todo texto dirigido al usuario debe estar en español. Responde siempre en español, aunque el usuario escriba en inglés o las referencias estén en inglés. No comiences con una frase en inglés. Solo conserva el inglés cuando forme parte literal de código, comandos, nombres de funciones, variables, librerías, rutas o mensajes de error.
 

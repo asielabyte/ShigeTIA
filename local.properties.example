@@ -1,4 +1,5 @@
-# Copy this file to local.properties and update both paths for your machine.
+# Copy this file to local.properties and update the SDK paths for your machine.
 sdk.dir=/path/to/Android/Sdk
 cmake.dir=/path/to/Android/Sdk/cmake/3.31.6
-llama.cpp.source=/path/to/llama.cpp
+# Optional: override the pinned dependency at third_party/llama.cpp.
+# llama.cpp.source=/path/to/llama.cpp
